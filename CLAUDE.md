@@ -45,6 +45,12 @@ work/                           # Student scratch space for their own repos; git
 > overwrite it. A later rename to per-course repos (gantry-326, gantry-426)
 > means adding a variant per course and setting each sync's target repo.
 > The text below describes the original full-gantry setup.
+>
+> **`variants/326-coder/`** (from 2026-12-02) is the 326 dev container for
+> CICS Coder (coder.cs.umass.edu), which builds dev containers with Envbuilder:
+> one container, no Docker socket, no compose. MongoDB is installed in that
+> image and run by `326-db` instead of a sidecar. It is self-contained, is not
+> synced to cargo, and has no image workflow; CSCF builds it. See its README.
 
 `gantry` is the instructor/development repo — it has things students should
 never see: `.claude/`, `CLAUDE.md`, `.devcontainer/docs/` (developer docs),
