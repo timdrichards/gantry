@@ -1,0 +1,85 @@
+// COMPSCI 326: Web Programming
+// Dev container for CICS Coder. Works the same in Coder's browser VS Code
+// (code-server, extensions from Open VSX) and in desktop VS Code through
+// Coder Remote. Every extension below is published on Open VSX.
+//
+// One container: Envbuilder builds this Dockerfile and runs it as the
+// workspace pod. MongoDB is inside the image (326-db), not a sidecar.
+{
+  "name": "COMPSCI 326: Web Programming",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": "."
+  },
+  "remoteUser": "coder",
+  "containerUser": "coder",
+  "workspaceFolder": "/home/coder/project",
+
+  "containerEnv": {
+    // 0: students start MongoDB with `dc-up mongo` when they need it, so an
+    // idle workspace uses no database memory. 1: start it with the workspace.
+    "MONGO_AUTOSTART": "0",
+    // WiredTiger cache cap, in GB. 0.25 is plenty for course-sized data.
+    "MONGO_CACHE_GB": "0.25"
+  },
+
+  // Adds the `mongo` hostname (127.0.0.1) so the course's MONGODB_URI works.
+  "postStartCommand": "326-db autostart",
+
+  // The course's Express apps listen on 3000 (process.env.PORT || 3000).
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": { "label": "App (3000)", "onAutoForward": "notify" }
+  },
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        // JavaScript linting and formatting
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        // EJS views, Tailwind classes and HTMX attributes (Units 9 to 14)
+        "DigitalBrainstem.javascript-ejs-support",
+        "bradlc.vscode-tailwindcss",
+        "CraigRBroughton.htmx-attributes",
+        // Browse the workspace's MongoDB
+        "mongodb.mongodb-vscode",
+        // Send requests from .http files
+        "humao.rest-client",
+        // Run and debug Jest tests from the editor
+        "Orta.vscode-jest",
+        // History view for git
+        "mhutchie.git-graph",
+        // Show errors on the line where they happen
+        "usernamehw.errorlens"
+      ],
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "bash",
+        "editor.tabSize": 2,
+        "editor.insertSpaces": true,
+        "editor.rulers": [80],
+        "editor.minimap.enabled": false,
+        "editor.linkedEditing": true,
+        "editor.formatOnSave": true,
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
+        "[ejs]": { "editor.formatOnSave": false },
+        "eslint.validate": ["javascript"],
+        "emmet.includeLanguages": { "ejs": "html" },
+        "tailwindCSS.includeLanguages": { "ejs": "html" },
+        // Jest runs only when asked, so it does not eat memory in the background.
+        "jest.runMode": "on-demand",
+        "git.autofetch": false,
+        "files.trimTrailingWhitespace": true,
+        "files.insertFinalNewline": true,
+        "files.exclude": { "**/.mongodb": true },
+        "files.watcherExclude": { "**/node_modules/**": true, "**/.mongodb/**": true },
+        "search.exclude": { "**/node_modules": true, "**/.mongodb": true },
+        "rest-client.environmentVariables": {
+          "$shared": { "baseUrl": "http://localhost:3000" }
+        },
+        "errorLens.enabledDiagnosticLevels": ["error", "warning"],
+        "telemetry.telemetryLevel": "off"
+      }
+    }
+  }
+}
